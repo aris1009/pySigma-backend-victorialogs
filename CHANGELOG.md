@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.5.2](https://github.com/aris1009/pySigma-backend-victorialogs/compare/v0.5.1...v0.5.2) (2026-12-07)
+
+
+### Bug Fixes
+
+* **pipelines:** allow specialised pipelines on the victoria_logs target ([#89](https://github.com/aris1009/pySigma-backend-victorialogs/issues/89)) ([c56ccb9](https://github.com/aris1009/pySigma-backend-victorialogs/commit/c56ccb9f2a44b22aea8f331bbaa42012cc9e4819))
+
 ## [0.5.1](https://github.com/aris1009/pySigma-backend-victorialogs/compare/v0.5.0...v0.5.1) (2026-12-07)
 
 
