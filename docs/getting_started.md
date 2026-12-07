@@ -87,7 +87,7 @@ git clone --depth=1 https://github.com/SigmaHQ/sigma /tmp/sigma-rules
 Pick a rule and convert it:
 
 ```bash
-sigma convert -t victorialogs \
+sigma convert -t victoria_logs \
   /tmp/sigma-rules/rules/linux/auth/lnx_auth_susp_su_logins.yml
 ```
 
