@@ -7,7 +7,7 @@ on:
 permissions: {}
 
 concurrency:
-  group: release-please-${{ github.ref }}
+  group: ${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: false
 
 jobs:
