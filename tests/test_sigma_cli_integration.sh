@@ -83,6 +83,25 @@ if ! grep -qw "${PLUGIN_NAME}" <<<"${LIST_OUT}"; then
     exit 1
 fi
 
+echo "==> sigma list pipelines ${TARGET_ID}"
+PIPELINES_OUT="$(sigma list pipelines "${TARGET_ID}")"
+echo "${PIPELINES_OUT}"
+# A pipeline is only usable with a target if its allowed_backends contains the
+# target identifier. Checking the listing catches an identifier drift that the
+# unit tests cannot see (they run without sigma-cli's target resolution).
+for pipeline in \
+    victorialogs_caddy \
+    victorialogs_journald \
+    victorialogs_podman \
+    victorialogs_suricata \
+    victorialogs_windows_eventlog
+do
+    if ! grep -qw "${pipeline}" <<<"${PIPELINES_OUT}"; then
+        echo "FAIL: pipeline ${pipeline} is not allowed for target ${TARGET_ID}" >&2
+        exit 1
+    fi
+done
+
 FIXTURE="${VENV_DIR}/rule.yml"
 cat >"${FIXTURE}" <<'YAML'
 title: itest-fixture
@@ -101,6 +120,28 @@ echo "${CONVERT_OUT}"
 EXPECTED='fieldA:="valueA"'
 if [[ "${CONVERT_OUT}" != *"${EXPECTED}"* ]]; then
     echo "FAIL: expected output to contain ${EXPECTED}, got: ${CONVERT_OUT}" >&2
+    exit 1
+fi
+
+PIPELINE_FIXTURE="${VENV_DIR}/pipeline-rule.yml"
+cat >"${PIPELINE_FIXTURE}" <<'YAML'
+title: itest-pipeline-fixture
+status: test
+logsource:
+    category: process_creation
+    product: linux
+detection:
+    sel:
+        CommandLine: /bin/true
+    condition: sel
+YAML
+
+echo "==> sigma convert -t ${TARGET_ID} -p victorialogs_journald ${PIPELINE_FIXTURE}"
+PIPELINE_OUT="$(sigma convert -t "${TARGET_ID}" -p victorialogs_journald "${PIPELINE_FIXTURE}")"
+echo "${PIPELINE_OUT}"
+EXPECTED_PIPELINE='_CMDLINE:="/bin/true"'
+if [[ "${PIPELINE_OUT}" != *"${EXPECTED_PIPELINE}"* ]]; then
+    echo "FAIL: expected pipeline output to contain ${EXPECTED_PIPELINE}, got: ${PIPELINE_OUT}" >&2
     exit 1
 fi
 

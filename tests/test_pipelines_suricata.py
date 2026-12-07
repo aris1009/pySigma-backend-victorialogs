@@ -18,7 +18,7 @@ def test_pipeline_metadata():
     p = victorialogs_suricata()
     assert p.name == "VictoriaLogs Suricata EVE (network/dns/proxy/firewall)"
     assert p.priority == 20
-    assert p.allowed_backends == frozenset({"victorialogs"})
+    assert p.allowed_backends == frozenset({"victoria_logs"})
 
 
 def test_registered_in_pipelines_dict():

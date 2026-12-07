@@ -22,7 +22,7 @@ def test_pipeline_metadata():
     p = victorialogs_caddy()
     assert p.name == "VictoriaLogs Caddy (v2 JSON access-log shape)"
     assert p.priority == 20
-    assert p.allowed_backends == frozenset({"victorialogs"})
+    assert p.allowed_backends == frozenset({"victoria_logs"})
     assert len(p.items) > 0
 
 

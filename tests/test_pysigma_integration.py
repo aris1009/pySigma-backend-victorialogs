@@ -15,8 +15,10 @@ from __future__ import annotations
 from importlib.metadata import entry_points
 
 from sigma.collection import SigmaCollection
+from sigma.plugins import InstalledSigmaPlugins
 
 from sigma.backends.victorialogs import VictoriaLogsBackend
+from sigma.pipelines.victorialogs import pipelines
 
 ENTRY_POINT_GROUP = "sigma.backends"
 ENTRY_POINT_NAME = "victorialogs"
@@ -32,6 +34,30 @@ def _victorialogs_entry_point():
     )
     assert len(matches) == 1, f"duplicate entry points: {matches!r}"
     return matches[0]
+
+
+def test_every_pipeline_allows_the_discovered_backend_identifier():
+    """Pipelines are matched against the CLI target identifier, not the plugin name.
+
+    sigma-cli derives the target identifier from the backend class name
+    (``VictoriaLogsBackend`` -> ``victoria_logs``), while the entry point and
+    the plugin directory call the plugin ``victorialogs``. A pipeline whose
+    ``allowed_backends`` contains only the latter is rejected by
+    ``sigma convert -t victoria_logs -p ...`` — every specialised pipeline was
+    in that state until this test existed.
+    """
+    plugins = InstalledSigmaPlugins.autodiscover()
+    target_identifier = next(
+        identifier
+        for identifier, backend in plugins.backends.items()
+        if backend is VictoriaLogsBackend
+    )
+    for name, factory in pipelines.items():
+        pipeline = factory()
+        assert not pipeline.allowed_backends or target_identifier in pipeline.allowed_backends, (
+            f"pipeline {name!r} allows {sorted(pipeline.allowed_backends)}, "
+            f"but sigma-cli asks for target {target_identifier!r}"
+        )
 
 
 def test_entry_point_registered():

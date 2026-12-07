@@ -28,7 +28,7 @@ def test_pipeline_metadata():
     pipeline = victorialogs_windows_eventlog()
     assert pipeline.name == "VictoriaLogs Windows EventLog (Winlogbeat/Vector ECS layout)"
     assert pipeline.priority == 20
-    assert pipeline.allowed_backends == frozenset({"victorialogs"})
+    assert pipeline.allowed_backends == frozenset({"victoria_logs"})
     assert len(pipeline.items) > 0
 
 
