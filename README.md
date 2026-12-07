@@ -73,7 +73,7 @@ walkthrough including a local VictoriaLogs container.
 
 | Component       | Supported versions     |
 |-----------------|------------------------|
-| Python          | 3.10, 3.11, 3.12, 3.13, 3.14 |
+| Python          | 3.11, 3.12, 3.13, 3.14 |
 | pySigma         | `>=1.1.0,<3.0.0`        |
 | VictoriaLogs    | `v1.53.0` (pinned by digest in CI) |
 
