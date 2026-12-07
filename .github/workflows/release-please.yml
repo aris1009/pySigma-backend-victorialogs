@@ -82,43 +82,12 @@ jobs:
       - name: Build wheel + sdist
         run: poetry build
 
-      - name: Upload dist for signing
-        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
-        with:
-          name: dist-${{ needs.release-please.outputs.tag || inputs.tag }}
-          path: dist/
-          if-no-files-found: error
-          retention-days: 1
-
+      # Provenance comes from the PEP 740 attestations this publish step
+      # generates and PyPI stores (pypi.org/integrity/...). Sigstore bundles
+      # are deliberately not uploaded to the GitHub release: the repository
+      # enables immutable releases, which locks the asset set at publish time,
+      # and release-please publishes the release before this job runs.
       - name: Publish to PyPI (OIDC Trusted Publisher)
         uses: pypa/gh-action-pypi-publish@7245906fb61fa33a13554f9d5fb856fe61758086  # v1.14.3
         with:
           attestations: true
-
-  sign:
-    name: Sigstore-sign and attach to GitHub release
-    needs: [release-please, publish]
-    if: needs.release-please.outputs.released == 'true' || inputs.tag != ''
-    runs-on: ubuntu-latest
-    permissions:
-      contents: write   # gh release upload
-      id-token: write   # sigstore OIDC
-
-    steps:
-      - name: Download dist
-        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0
-        with:
-          name: dist-${{ needs.release-please.outputs.tag || inputs.tag }}
-          path: dist/
-
-      - name: Sign with Sigstore
-        uses: sigstore/gh-action-sigstore-python@790bc6befb9d733738f18d8f895854b453640ec9  # v3.5.0
-        with:
-          inputs: ./dist/*.tar.gz ./dist/*.whl
-
-      - name: Attach signatures to GitHub release
-        env:
-          GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.release-please.outputs.tag || inputs.tag }}
-          REPO: ${{ github.repository }}
-        run: gh release upload "$TAG" dist/*.sigstore* --repo "$REPO" --clobber
