@@ -206,6 +206,24 @@ detection:
     }
 
 
+def test_multiline_description_flattened(backend):
+    """See test_vmalert_multiline_description_flattened for the rationale."""
+    yaml_text = """
+title: Multi Line
+status: test
+description: |
+    First line.
+    Second line.
+logsource: { category: test }
+detection:
+    sel: { fieldA: a }
+    condition: sel
+"""
+    rule = _convert(backend, yaml_text)["groups"][0]["rules"][0]
+    description = rule["annotations"]["description"]
+    assert "".join(description.split()) == "Firstline.Secondline."
+
+
 def test_stats_pipe_wrap_not_doubled_for_correlations(backend):
     """Correlation rules already emit `| stats …`; the wrap must not re-apply."""
     yaml_text = """

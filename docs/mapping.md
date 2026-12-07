@@ -255,7 +255,7 @@ The `vmalert` output format wraps every converted query in a
 group YAML deployable straight to a vmalert pointing at VictoriaLogs.
 
 ```bash
-sigma convert -t victorialogs -f vmalert path/to/rule.yml > rules.yaml
+sigma convert -t victoria_logs -f vmalert path/to/rule.yml > rules.yaml
 ```
 
 Group scaffolding is fixed:
@@ -306,7 +306,7 @@ plugin. Drop the file into `/etc/grafana/provisioning/alerting/` and
 Grafana loads it on boot. Requires Grafana ≥ 10.4 (plugin floor).
 
 ```bash
-sigma convert -t victorialogs -f grafana_alerting \
+sigma convert -t victoria_logs -f grafana_alerting \
     -O grafana_datasource_uid=<vl-uid> \
     path/to/rule.yml > sigma.yaml
 ```
