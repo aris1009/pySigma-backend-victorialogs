@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.1](https://github.com/aris1009/pySigma-backend-victorialogs/compare/v0.5.0...v0.5.1) (2026-12-07)
+
+
+### Build System
+
+* **deps-dev:** bump types-pyyaml from 6.0.12.20261113 to 6.0.12.20261122 ([#78](https://github.com/aris1009/pySigma-backend-victorialogs/issues/78)) ([e57f9c3](https://github.com/aris1009/pySigma-backend-victorialogs/commit/e57f9c3547ffe98350a3c180e97333137ab404d8))
+* **deps:** bump the actions-minor-and-patch group with 3 updates ([#79](https://github.com/aris1009/pySigma-backend-victorialogs/issues/79)) ([8f8ec20](https://github.com/aris1009/pySigma-backend-victorialogs/commit/8f8ec20950f1d3a6580cac43d9caacce95c0b2d4))
+* **deps:** bump the python-minor-and-patch group across 1 directory with 3 updates ([#86](https://github.com/aris1009/pySigma-backend-victorialogs/issues/86)) ([9160425](https://github.com/aris1009/pySigma-backend-victorialogs/commit/916042526ca8a95952ea2f731cc34957672f82e2))
+
 ## [0.5.0](https://github.com/aris1009/pySigma-backend-victorialogs/compare/v0.4.0...v0.5.0) (2026-12-07)
 
 
