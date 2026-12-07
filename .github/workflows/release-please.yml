@@ -3,6 +3,16 @@ name: Release Please
 on:
   push:
     branches: [main]
+  # Recovery path: publish an existing release tag whose publish job never
+  # ran (for example when the release was tagged during a GitHub Actions
+  # outage). release-please is a no-op here; only the build/publish/sign jobs
+  # act, and only for the tag you name.
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: Existing release tag to build and publish (e.g. v0.5.0)
+        required: true
+        type: string
 
 permissions: {}
 
@@ -45,7 +55,7 @@ jobs:
   publish:
     name: Build & publish to PyPI
     needs: release-please
-    if: needs.release-please.outputs.released == 'true'
+    if: needs.release-please.outputs.released == 'true' || inputs.tag != ''
     runs-on: ubuntu-latest
     environment:
       name: pypi
@@ -58,7 +68,7 @@ jobs:
       - name: Checkout
         uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with:
-          ref: ${{ needs.release-please.outputs.tag }}
+          ref: ${{ needs.release-please.outputs.tag || inputs.tag }}
           persist-credentials: false
 
       - name: Set up Python
@@ -75,7 +85,7 @@ jobs:
       - name: Upload dist for signing
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9  # v7.0.2
         with:
-          name: dist-${{ needs.release-please.outputs.tag }}
+          name: dist-${{ needs.release-please.outputs.tag || inputs.tag }}
           path: dist/
           if-no-files-found: error
           retention-days: 1
@@ -88,7 +98,7 @@ jobs:
   sign:
     name: Sigstore-sign and attach to GitHub release
     needs: [release-please, publish]
-    if: needs.release-please.outputs.released == 'true'
+    if: needs.release-please.outputs.released == 'true' || inputs.tag != ''
     runs-on: ubuntu-latest
     permissions:
       contents: write   # gh release upload
@@ -98,7 +108,7 @@ jobs:
       - name: Download dist
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131  # v7.0.0
         with:
-          name: dist-${{ needs.release-please.outputs.tag }}
+          name: dist-${{ needs.release-please.outputs.tag || inputs.tag }}
           path: dist/
 
       - name: Sign with Sigstore
@@ -109,6 +119,6 @@ jobs:
       - name: Attach signatures to GitHub release
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.release-please.outputs.tag }}
+          TAG: ${{ needs.release-please.outputs.tag || inputs.tag }}
           REPO: ${{ github.repository }}
         run: gh release upload "$TAG" dist/*.sigstore* --repo "$REPO" --clobber
