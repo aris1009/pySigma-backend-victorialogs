@@ -62,6 +62,26 @@ no rule changes are needed. The behaviour is pinned by the test
 regex-vs-native trade-off — fine for low-cardinality fields, slower than
 native equality on hot hashes.
 
+## Multi-line rule descriptions flatten on pySigma >= 2.0
+
+pySigma 2.0 sanitises rule metadata by removing control characters,
+including newlines, before the backend sees it
+(`sigma.rule.base.sanitize_metadata_string`). A SigmaHQ rule whose
+`description` is a YAML block scalar therefore reaches the
+`vmalert`/`grafana_alerting` annotations as one line, and the break is
+dropped without a replacement space:
+
+```text
+1.5.1: "Detects user authentication failure events.\nPlease note ..."
+2.4.0: "Detects user authentication failure events.Please note ..."
+```
+
+This is upstream behaviour the backend cannot undo. It affects annotations
+only; the generated LogsQL queries are identical on both pySigma lines.
+The test suite compares descriptions with whitespace removed so it stays
+meaningful on both. If you need the original formatting, keep the rule
+source and read it there.
+
 ## Case-sensitivity is the default
 
 LogsQL is case-sensitive by default, and Sigma rules are written assuming

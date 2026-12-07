@@ -39,7 +39,7 @@ pip install pysigma-backend-victorialogs
 ## First query
 
 ```bash
-sigma convert -t victorialogs path/to/rule.yml
+sigma convert -t victoria_logs path/to/rule.yml
 ```
 
 Programmatic use:
@@ -73,8 +73,8 @@ walkthrough including a local VictoriaLogs container.
 
 | Component       | Supported versions     |
 |-----------------|------------------------|
-| Python          | 3.10, 3.11, 3.12, 3.13, 3.14 |
-| pySigma         | `^1.1.0`               |
+| Python          | 3.11, 3.12, 3.13, 3.14 |
+| pySigma         | `>=1.1.0,<3.0.0`        |
 | VictoriaLogs    | `v1.53.0` (pinned by digest in CI) |
 
 CI pins `victoriametrics/victoria-logs:v1.53.0` by sha256 digest for
@@ -121,9 +121,9 @@ records. Pick a pipeline that matches your ingestion path:
 | `victorialogs_podman`             | podman/docker journald `CONTAINER_*`    | `ContainerName`→`CONTAINER_NAME`, `ImageName`→`IMAGE_NAME`, … |
 
 ```bash
-sigma convert -t victorialogs -p victorialogs_journald rule.yml
-sigma convert -t victorialogs -p victorialogs_windows_eventlog rule.yml
-sigma convert -t victorialogs -p victorialogs_caddy rule.yml
+sigma convert -t victoria_logs -p victorialogs_journald rule.yml
+sigma convert -t victoria_logs -p victorialogs_windows_eventlog rule.yml
+sigma convert -t victoria_logs -p victorialogs_caddy rule.yml
 ```
 
 Each pipeline applies only to rules whose `logsource` matches its target
@@ -143,7 +143,7 @@ flags when, for example, podman containers ship through journald.
 ### vmalert (deploy as alerting rules)
 
 ```bash
-sigma convert -t victorialogs -f vmalert -p victorialogs_journald \
+sigma convert -t victoria_logs -f vmalert -p victorialogs_journald \
     rules/*.yml > sigma-rules.yaml
 ```
 
@@ -173,7 +173,7 @@ full mapping.
 ### grafana_alerting (deploy as Grafana provisioned alert rules)
 
 ```bash
-sigma convert -t victorialogs -f grafana_alerting \
+sigma convert -t victoria_logs -f grafana_alerting \
     -O grafana_datasource_uid=<your-vl-uid> \
     rules/*.yml > /etc/grafana/provisioning/alerting/sigma.yaml
 ```

@@ -15,7 +15,7 @@ poetry install
 poetry run pre-commit install
 ```
 
-You will need Python 3.10 or newer.
+You will need Python 3.11 or newer.
 
 ## Branch model
 

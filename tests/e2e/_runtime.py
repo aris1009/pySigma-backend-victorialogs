@@ -11,6 +11,7 @@ import time
 import urllib.error
 import urllib.parse
 import urllib.request
+from datetime import UTC
 from pathlib import Path
 from typing import Any
 
@@ -91,9 +92,9 @@ def ingest_jsonline_stamp_now(
       every event so multiple datasets in the same VL can be query-scoped
       apart by wrapping ``dataset_label:="<label>" AND (...)``.
     """
-    from datetime import datetime, timezone
+    from datetime import datetime
 
-    now = datetime.now(timezone.utc).replace(microsecond=0).isoformat().replace("+00:00", "Z")
+    now = datetime.now(UTC).replace(microsecond=0).isoformat().replace("+00:00", "Z")
     out_lines: list[bytes] = []
     for line in path.read_bytes().splitlines():
         if not line.strip():
@@ -186,10 +187,10 @@ def ingest_fixture_rebased(
     row is placed at ``now - (span - offset_ms)``, which preserves the real
     spacing while placing the slice inside a ``_time:5m`` query window.
     """
-    from datetime import datetime, timedelta, timezone
+    from datetime import datetime, timedelta
 
     span = max(row["offset_ms"] for row in rows)
-    now = datetime.now(timezone.utc)
+    now = datetime.now(UTC)
     lines: list[bytes] = []
     for row in rows:
         event = {key: value for key, value in row.items() if key != "offset_ms"}

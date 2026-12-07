@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.5.0](https://github.com/aris1009/pySigma-backend-victorialogs/compare/v0.4.0...v0.5.0) (2026-12-07)
+
+
+### Features
+
+* **pysigma:** support pySigma 2.x alongside 1.x ([#83](https://github.com/aris1009/pySigma-backend-victorialogs/issues/83)) ([379ca88](https://github.com/aris1009/pySigma-backend-victorialogs/commit/379ca88a72097d03fc3073cfd32855776793dbaa))
+* **python:** require Python 3.11 ([#82](https://github.com/aris1009/pySigma-backend-victorialogs/issues/82)) ([46d2feb](https://github.com/aris1009/pySigma-backend-victorialogs/commit/46d2feb15dc9fafc25ccf3950dc541c7f3c9fa7e))
+
 ## [0.4.0](https://github.com/aris1009/pySigma-backend-victorialogs/compare/v0.3.0...v0.4.0) (2026-11-14)
 
 

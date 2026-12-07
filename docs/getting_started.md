@@ -6,7 +6,7 @@ VictoriaLogs instance.
 
 It assumes you have:
 
-- A working Python 3.10+ installation.
+- A working Python 3.11+ installation.
 - Docker (for the throwaway VictoriaLogs container in step 2).
 - One or more [Sigma rules](https://github.com/SigmaHQ/sigma) you want to
   convert.
@@ -87,7 +87,7 @@ git clone --depth=1 https://github.com/SigmaHQ/sigma /tmp/sigma-rules
 Pick a rule and convert it:
 
 ```bash
-sigma convert -t victorialogs \
+sigma convert -t victoria_logs \
   /tmp/sigma-rules/rules/linux/auth/lnx_auth_susp_su_logins.yml
 ```
 
