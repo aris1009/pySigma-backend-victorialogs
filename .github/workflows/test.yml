@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   test:
-    name: Python ${{ matrix.python-version }}
+    name: Python ${{ matrix.python-version }}${{ matrix.pysigma-version == '2.4.0' && ' / pySigma 2.4.0' || '' }}
     runs-on: ubuntu-latest
     permissions:
       contents: read
@@ -22,6 +22,11 @@ jobs:
       fail-fast: false
       matrix:
         python-version: ["3.10", "3.11", "3.12", "3.13", "3.14"]
+        pysigma-version: ["1.5.1", "2.4.0"]
+        exclude:
+          # pySigma 2.x requires Python >= 3.11.
+          - python-version: "3.10"
+            pysigma-version: "2.4.0"
 
     steps:
       - name: Checkout
@@ -44,10 +49,16 @@ jobs:
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
         with:
           path: .venv
-          key: venv-${{ runner.os }}-py${{ matrix.python-version }}-${{ hashFiles('poetry.lock') }}
+          key: venv-${{ runner.os }}-py${{ matrix.python-version }}-sigma${{ matrix.pysigma-version }}-${{ hashFiles('poetry.lock') }}
 
       - name: Install dependencies
         run: poetry install --no-interaction
+
+      - name: Pin pySigma ${{ matrix.pysigma-version }}
+        # The lock file follows the project constraint (currently <2), so the
+        # 2.x leg overrides the installed pySigma. This proves the code and
+        # the suite work on 2.x before the constraint is widened.
+        run: poetry run pip install "pysigma==${{ matrix.pysigma-version }}"
 
       - name: Lint (ruff)
         run: |
@@ -83,7 +94,7 @@ jobs:
         run: poetry run pytest tests/ --cov-fail-under=95 --cov-report=xml
 
       - name: Upload coverage to Codecov
-        if: matrix.python-version == '3.12'
+        if: matrix.python-version == '3.12' && matrix.pysigma-version == '2.4.0'
         uses: codecov/codecov-action@303a32d7a59b442fa8d48b6a1cc6825c09c847a5  # v7.1.1
         with:
           files: ./coverage.xml
@@ -94,3 +105,36 @@ jobs:
       - name: Stop VictoriaLogs
         if: always()
         run: docker rm -f vl || true
+
+  cli-itest:
+    name: CLI packaging / pySigma ${{ matrix.pysigma-version }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          # sigma-cli 3.x is the last line that supports pySigma 1.x.
+          - pysigma-version: "1.5.1"
+            sigma-cli-version: "3.1.0"
+          - pysigma-version: "2.4.0"
+            sigma-cli-version: "4.1.2"
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0  # v7.1.0
+        with:
+          python-version: "3.12"
+
+      - name: CLI packaging round-trip
+        env:
+          SIGMA_CLI_VERSION: ${{ matrix.sigma-cli-version }}
+          PYSIGMA_VERSION: ${{ matrix.pysigma-version }}
+        run: bash tests/test_sigma_cli_integration.sh

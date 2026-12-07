@@ -73,6 +73,20 @@ runs the full set (Windows EventLog via OTRF + Vector + vmalert) once
 a day at 03:00 UTC. A regression that breaks ingest now surfaces at PR
 time rather than overnight.
 
+### pySigma version matrix
+
+CI runs the unit suite, corpus and live-VL tests against pySigma 1.5.1
+and 2.4.0 (`test.yml`), and the synthetic e2e lane on both. The nightly
+e2e runs on 2.4.0. To reproduce the cross-version audit locally:
+
+```bash
+export SIGMA_CORPUS_PATH=/path/to/sigma
+make diff-pysigma    # 1.5.1 vs 2.4.0, every pipeline and output format
+```
+
+Rule metadata is excluded from that diff: pySigma >= 2.0 strips control
+characters from metadata (see [docs/limitations.md](docs/limitations.md)).
+
 ## Conventional Commits — required
 
 PR titles **must** follow [Conventional Commits][cc]:
