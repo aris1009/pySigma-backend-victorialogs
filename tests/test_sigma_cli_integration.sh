@@ -17,7 +17,7 @@
 #   SIGMA_CLI_VERSION  pin sigma-cli (e.g. 3.1.0); default: latest
 #   PYSIGMA_VERSION    pin pySigma (e.g. 2.4.0); default: whatever sigma-cli resolves
 #
-# Requires: python3 (>=3.10), pip, internet access to install sigma-cli.
+# Requires: python3 (>=3.11), pip, internet access to install sigma-cli.
 
 set -euo pipefail
 
