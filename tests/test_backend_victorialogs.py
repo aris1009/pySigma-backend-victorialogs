@@ -586,6 +586,34 @@ detection:
     assert rule["annotations"]["references"] == "https://example.com/a\nhttps://example.com/b"
 
 
+def test_vmalert_multiline_description_flattened(backend):
+    """Block-scalar descriptions survive pySigma's metadata sanitization.
+
+    pySigma >= 2.0 removes control characters (including newlines) from rule
+    metadata, so the annotation is one line there and multi-line on 1.x.
+    Compare with whitespace removed: it passes on both lines and still fails
+    if a word or sentence is lost. See docs/limitations.md.
+    """
+    import yaml as pyyaml
+
+    yaml_text = """
+title: Multi Line
+status: test
+description: |
+    First line.
+    Second line.
+logsource:
+    category: test
+detection:
+    sel:
+        fieldA: valueA
+    condition: sel
+"""
+    doc = pyyaml.safe_load(_convert_vmalert(backend, yaml_text))
+    description = doc["groups"][0]["rules"][0]["annotations"]["description"]
+    assert "".join(description.split()) == "Firstline.Secondline."
+
+
 def test_vmalert_alert_name_sanitised(backend):
     """Non-[A-Za-z0-9_] characters collapse into _ and edges are stripped."""
     import yaml as pyyaml
