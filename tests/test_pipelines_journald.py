@@ -26,7 +26,7 @@ def test_pipeline_metadata():
     pipeline = victorialogs_journald()
     assert pipeline.name == "VictoriaLogs journald (systemd-journal native fields)"
     assert pipeline.priority == 20
-    assert pipeline.allowed_backends == frozenset({"victorialogs"})
+    assert pipeline.allowed_backends == frozenset({"victoria_logs"})
     assert len(pipeline.items) > 0
 
 

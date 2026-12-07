@@ -17,7 +17,7 @@ def test_pipeline_metadata():
     p = victorialogs_podman()
     assert p.name == "VictoriaLogs podman/docker (journald CONTAINER_* shape)"
     assert p.priority == 20
-    assert p.allowed_backends == frozenset({"victorialogs"})
+    assert p.allowed_backends == frozenset({"victoria_logs"})
 
 
 def test_registered_in_pipelines_dict():

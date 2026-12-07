@@ -82,7 +82,7 @@ def victorialogs_suricata() -> ProcessingPipeline:
     return ProcessingPipeline(
         name="VictoriaLogs Suricata EVE (network/dns/proxy/firewall)",
         priority=20,
-        allowed_backends=frozenset({"victorialogs"}),
+        allowed_backends=frozenset({"victoria_logs"}),
         items=[
             ProcessingItem(
                 identifier=_FIELD_MAPPING_ID,

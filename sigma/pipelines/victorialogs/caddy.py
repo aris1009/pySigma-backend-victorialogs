@@ -90,7 +90,7 @@ def victorialogs_caddy() -> ProcessingPipeline:
     return ProcessingPipeline(
         name="VictoriaLogs Caddy (v2 JSON access-log shape)",
         priority=20,
-        allowed_backends=frozenset({"victorialogs"}),
+        allowed_backends=frozenset({"victoria_logs"}),
         items=[
             ProcessingItem(
                 identifier=_FIELD_MAPPING_ID,

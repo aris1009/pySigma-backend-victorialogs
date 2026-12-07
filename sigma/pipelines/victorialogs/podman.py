@@ -59,7 +59,7 @@ def victorialogs_podman() -> ProcessingPipeline:
     return ProcessingPipeline(
         name="VictoriaLogs podman/docker (journald CONTAINER_* shape)",
         priority=20,
-        allowed_backends=frozenset({"victorialogs"}),
+        allowed_backends=frozenset({"victoria_logs"}),
         items=[
             ProcessingItem(
                 identifier=_FIELD_MAPPING_ID,

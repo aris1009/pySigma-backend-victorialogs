@@ -69,7 +69,7 @@ def victorialogs_journald() -> ProcessingPipeline:
     return ProcessingPipeline(
         name="VictoriaLogs journald (systemd-journal native fields)",
         priority=20,
-        allowed_backends=frozenset({"victorialogs"}),
+        allowed_backends=frozenset({"victoria_logs"}),
         items=[
             ProcessingItem(
                 identifier=_FIELD_MAPPING_ID,

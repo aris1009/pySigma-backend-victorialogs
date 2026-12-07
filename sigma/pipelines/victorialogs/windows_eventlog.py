@@ -61,7 +61,7 @@ def victorialogs_windows_eventlog() -> ProcessingPipeline:
     return ProcessingPipeline(
         name="VictoriaLogs Windows EventLog (Winlogbeat/Vector ECS layout)",
         priority=20,
-        allowed_backends=frozenset({"victorialogs"}),
+        allowed_backends=frozenset({"victoria_logs"}),
         items=[
             *generate_windows_logsource_items("winlog.channel", "{source}"),
             ProcessingItem(
