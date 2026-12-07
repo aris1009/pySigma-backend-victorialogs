@@ -92,6 +92,10 @@ live:
 cli-itest:
 	bash tests/test_sigma_cli_integration.sh
 
+# Differential audit across two pySigma lines (needs SIGMA_CORPUS_PATH).
+diff-pysigma:
+	bash dev/diff_pysigma.sh
+
 # Everything CI would run.
 all: lint test
 

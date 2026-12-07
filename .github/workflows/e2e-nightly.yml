@@ -60,6 +60,11 @@ jobs:
       - name: Install dependencies
         run: poetry install --no-interaction
 
+      - name: Pin pySigma 2.4.0
+        # The nightly exercises the forward pySigma line; 1.x is covered by
+        # the per-PR synthetic lane.
+        run: poetry run pip install "pysigma==2.4.0"
+
       - name: Cache OTRF datasets
         id: dataset-cache
         uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9  # v6.1.0
