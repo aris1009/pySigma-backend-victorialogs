@@ -3,8 +3,8 @@
 #
 # Builds a wheel, installs it into a throwaway venv together with sigma-cli,
 # and asserts that:
-#   1. `sigma list backends` discovers `victorialogs` via the entry point
-#   2. `sigma convert -t victorialogs <fixture>` produces the expected LogsQL
+#   1. `sigma list targets` lists target `victoria_logs` and plugin `victorialogs`
+#   2. `sigma convert -t victoria_logs <fixture>` produces the expected LogsQL
 #
 # Catches packaging regressions the pure-Python unit suite misses
 # (missing files in the wheel, broken entry-point declarations, dropped
@@ -12,6 +12,10 @@
 #
 # Usage:
 #   tests/test_sigma_cli_integration.sh
+#
+# Environment:
+#   SIGMA_CLI_VERSION  pin sigma-cli (e.g. 3.1.0); default: latest
+#   PYSIGMA_VERSION    pin pySigma (e.g. 2.4.0); default: whatever sigma-cli resolves
 #
 # Requires: python3 (>=3.10), pip, internet access to install sigma-cli.
 
@@ -35,7 +39,30 @@ mkdir -p "${WHEEL_DIR}"
 python -m build --wheel --outdir "${WHEEL_DIR}" "${REPO_ROOT}" >/dev/null
 
 echo "==> installing wheel + sigma-cli"
-pip install --quiet "${WHEEL_DIR}"/*.whl sigma-cli
+SIGMA_CLI_SPEC="sigma-cli"
+if [[ -n "${SIGMA_CLI_VERSION:-}" ]]; then
+    SIGMA_CLI_SPEC="sigma-cli==${SIGMA_CLI_VERSION}"
+fi
+pip install --quiet "${SIGMA_CLI_SPEC}"
+
+if [[ -n "${PYSIGMA_VERSION:-}" ]]; then
+    # Force the pySigma line under test. Needed while the project still
+    # declares pysigma<2, because pip would otherwise backtrack to an older
+    # sigma-cli to satisfy it.
+    echo "==> pinning pySigma ${PYSIGMA_VERSION}"
+    pip install --quiet "pysigma==${PYSIGMA_VERSION}"
+fi
+
+INSTALLED_PYSIGMA="$(python -c 'import importlib.metadata as m; print(m.version("pysigma"))')"
+echo "==> pySigma ${INSTALLED_PYSIGMA}"
+if [[ -n "${PYSIGMA_VERSION:-}" && "${INSTALLED_PYSIGMA}" != "${PYSIGMA_VERSION}" ]]; then
+    echo "FAIL: expected pySigma ${PYSIGMA_VERSION}, got ${INSTALLED_PYSIGMA}" >&2
+    exit 1
+fi
+
+# --no-deps keeps the wheel's own pin from re-resolving the environment we
+# just set up; sigma-cli already provides pySigma and PyYAML.
+pip install --quiet --no-deps "${WHEEL_DIR}"/*.whl
 
 # sigma-cli derives the convert target identifier from the backend class
 # name (VictoriaLogsBackend -> "victoria_logs"), which is *not* the same

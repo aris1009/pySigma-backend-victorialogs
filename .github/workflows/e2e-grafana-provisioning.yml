@@ -72,6 +72,9 @@ jobs:
       - name: Install dependencies
         run: poetry install --no-interaction
 
+      - name: Pin pySigma 2.4.0
+        run: poetry run pip install "pysigma==2.4.0"
+
       - name: Pre-pull Grafana images
         # Warm the Docker cache before the test runs so the per-image pull
         # time doesn't eat into the pytest timeout. The test still works
